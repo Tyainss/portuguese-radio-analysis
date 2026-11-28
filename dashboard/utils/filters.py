@@ -1,5 +1,6 @@
 import polars as pl
 import streamlit as st
+from streamlit_table_filter import table_filter
 
 
 def filter_by_most_recent_min_date(df: pl.DataFrame, radio_col: str, date_col: str) -> pl.DataFrame:
@@ -60,36 +61,55 @@ def filter_by_date(df: pl.DataFrame, date_col: str, start_date, end_date=None) -
         condition &= pl.col(date_col) <= end_date
     return df.filter(condition)
 
-def filter_by_list(df: pl.DataFrame, col: str, allowed_list: list[str]) -> pl.DataFrame:
-    """
-    Filter the DF so that col is in the allowed_list list.
-    """
-    return df.filter(pl.col(col).is_in(allowed_list))
-
-def update_editor_selection_in_session_state(editor_col: str, state_key: str):
-    """
-    Callback that reads the edited_rows from st.session_state[editor_col]
-    and applies them to st.session_state[state_key].
-    """
-    data_editor_state = st.session_state[editor_col]
-    edited_rows = data_editor_state.get("edited_rows", {})
-    if not edited_rows:
-        return  # No changes
-
-    # Get the list of booleans from the Polars DF
-    selected_col = st.session_state[state_key].get_column("Selected?").to_list()
-
-    # For each row that was changed, update that row in selected_col
-    for row_str, changed_fields in edited_rows.items():
-        row_idx = int(row_str)
-        if "Selected?" in changed_fields:
-            selected_col[row_idx] = changed_fields["Selected?"]
-
-    # Overwrite the Polars DF
-    updated_df = st.session_state[state_key].with_columns(
-        pl.Series("Selected?", selected_col)
+def filter_by_table(
+    radio_df: pl.DataFrame,
+    other_radios_df: pl.DataFrame,
+    column: str,
+    key: str,
+    label: str,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Render a shared table filter and apply its selection to both dataframes."""
+    options = (
+        pl.concat([
+            radio_df.select(pl.col(column).alias('value'), pl.lit(True).alias('main_radio')),
+            other_radios_df.select(pl.col(column).alias('value'), pl.lit(False).alias('main_radio')),
+        ])
+        .group_by('value')
+        .agg(pl.len().alias('plays'), pl.col('main_radio').any())
+        .sort(['plays', 'value'], descending=[True, False])
+        .with_columns(
+            # Keep null IDs distinct from every actual string, including empty strings.
+            (pl.lit('value:') + pl.col('value')).fill_null('missing').alias('option_id'),
+            (
+                pl.col('value').fill_null('(Missing)')
+                + pl.when(pl.col('main_radio')).then(pl.lit(' •')).otherwise(pl.lit(''))
+            ).alias('display_name'),
+        )
     )
-    st.session_state[state_key] = updated_df
+
+    selected_ids = table_filter(
+        options,
+        key=key,
+        id_column='option_id',
+        display_columns=['display_name'],
+        column_config={
+            'display_name': st.column_config.TextColumn(
+                label, width=150, help='Ordered by number of plays (descending)'
+            ),
+        },
+        selection_label='Selected?',
+    )
+
+    if len(selected_ids) == options.height:
+        return radio_df, other_radios_df
+
+    if not selected_ids:
+        return radio_df.head(0), other_radios_df.head(0)
+
+    selected_values = options.filter(pl.col('option_id').is_in(selected_ids))['value']
+    condition = pl.col(column).is_in(selected_values.implode(), nulls_equal=True)
+    return radio_df.filter(condition), other_radios_df.filter(condition)
+
 
 def update_release_year_selection_in_session_state():
     slider_range = st.session_state['release_year_slider']
@@ -129,45 +149,3 @@ def filter_by_release_year_range(df: pl.DataFrame, date_col: str, start_year: in
         return df.filter(year_condition | pl.col(date_col).is_null())
 
     return df.filter(year_condition)
-
-
-def update_select_all_checkbox(state_key: str, filter_column: str, checkbox_key: str):
-    """
-    Updates the 'Select All' checkbox state based on the current selection.
-
-    Parameters:
-        state_key (str): The key for the session state dataframe.
-        filter_column (str): The name of the column containing selection flags (e.g., 'Selected?').
-        checkbox_key (str): The session state key for the 'Select All' checkbox.
-    """
-    if state_key not in st.session_state:
-        return  # No data to update
-
-    df = st.session_state[state_key]
-
-    # Determine current selection state
-    all_selected = df[filter_column].all()
-
-    # Update the checkbox state accordingly
-    st.session_state[checkbox_key] = all_selected
-
-
-def toggle_select_all(state_key: str, filter_column: str, checkbox_key: str):
-    """
-    Toggles selection of all items based on the 'Select All' checkbox state.
-
-    Parameters:
-        state_key (str): The key for the session state dataframe.
-        filter_column (str): The name of the column containing selection flags (e.g., 'Selected?').
-        checkbox_key (str): The session state key for the 'Select All' checkbox.
-    """
-    if state_key not in st.session_state:
-        return  # No data to update
-
-    # Check if 'Select All' is checked or unchecked
-    select_all = st.session_state[checkbox_key]
-
-    # Update all rows based on the checkbox state
-    st.session_state[state_key] = st.session_state[state_key].with_columns(
-        pl.lit(select_all).alias(filter_column)
-    )
