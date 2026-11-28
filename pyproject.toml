@@ -52,7 +52,7 @@ dependencies = [
     "nltk>=3.10.4,<4",
     "pillow>=13.0.0,<14",
     "pymdown-extensions>=12.3,<13",
-    "soupsieve>=3.0.2,<4",
+    "soupsieve>=4.0.0,<5",
     "tornado>=6.6.1,<7",
     "urllib3>=2.8.0,<3",
     "streamlit-table-filter[polars]==0.1.0",
