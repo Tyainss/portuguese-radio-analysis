@@ -217,7 +217,7 @@ radio_color = app_config[radio_chosen].get('color')
 
 _, logo_col, _ = st.columns([1,1,1])
 with logo_col:
-    st.image(radio_logo, use_container_width=False)
+    st.image(radio_logo, width='content')
 
 # Handle empty dataframe scenario
 if radio_df.is_empty():
