@@ -34,7 +34,7 @@ def display_sparkline(radio_df: pl.DataFrame, view_option: str):
             st.warning("No available data to display.")
             return
 
-        with st.popover(label='Settings', icon='⚙️', use_container_width=False):
+        with st.popover(label='Settings', icon='⚙️', width='content'):
             # Toggle for cumulative vs non-cumulative
             cumulative_toggle = st.toggle(
                 "Cumulative View",
@@ -211,7 +211,7 @@ def display_sparkline(radio_df: pl.DataFrame, view_option: str):
             " You can also click legend entries to toggle them on/off."
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width='stretch')
 
 
 def display_plot_dataframe(radio_df: pl.DataFrame, view_option: str, last_x_days: int = 60):
@@ -352,7 +352,7 @@ def display_plot_dataframe(radio_df: pl.DataFrame, view_option: str, last_x_days
         df_to_display,
         column_config=col_config,
         hide_index=True,
-        use_container_width=True
+        width='stretch'
     )
 
 def display_top_bar_chart(
@@ -464,12 +464,12 @@ def display_top_bar_chart(
 
     # Display left chart (selected radio)
     with col1:
-        st.plotly_chart(generate_bar_chart(radio_df, radio_color=radio_color), use_container_width=True)
+        st.plotly_chart(generate_bar_chart(radio_df, radio_color=radio_color), width='stretch')
 
     # Display right chart (other radios) if provided
     if other_radios_df is not None and not other_radios_df.is_empty():
         with col2:
-            st.plotly_chart(generate_bar_chart(other_radios_df, radio_color='#A1A1A0'), use_container_width=True)
+            st.plotly_chart(generate_bar_chart(other_radios_df, radio_color='#A1A1A0'), width='stretch')
 
 
 def display_top_by_week_chart(radio_df: pl.DataFrame, view_option: str, other_radios_df: Optional[pl.DataFrame] = None):
@@ -666,12 +666,12 @@ def display_top_by_week_chart(radio_df: pl.DataFrame, view_option: str, other_ra
 
     # Display left chart (selected radio)
     with col1:
-        st.plotly_chart(generate_bar_chart(radio_weekly_top, color_col_1), use_container_width=True)
+        st.plotly_chart(generate_bar_chart(radio_weekly_top, color_col_1), width='stretch')
 
     # Display right chart (other radios) if provided
     if other_radios_df is not None and not other_radios_df.is_empty():
         with col2:
-            st.plotly_chart(generate_bar_chart(other_weekly_top, color_col_2), use_container_width=True)
+            st.plotly_chart(generate_bar_chart(other_weekly_top, color_col_2), width='stretch')
 
 
 def display_play_count_histogram(
@@ -821,7 +821,7 @@ def display_play_count_histogram(
             generate_histogram(
                 radio_histogram_df, show_yaxis_title=True, radio_color=radio_color
             ), 
-            use_container_width=True
+            width='stretch'
         )
 
     # Display right chart (other radios) if provided
@@ -831,7 +831,7 @@ def display_play_count_histogram(
                 generate_histogram(
                     other_histogram_df, show_yaxis_title=False, radio_color='#A1A1A0'
                 ), 
-            use_container_width=True
+            width='stretch'
         )
 
 
@@ -1003,12 +1003,12 @@ def display_popularity_vs_plays_quadrant(
 
     # Display left chart (selected radio)
     with col1:
-        st.plotly_chart(generate_quadrant_chart(radio_scatter_df, radio_color=radio_color, show_yaxis_title=True), use_container_width=True)
+        st.plotly_chart(generate_quadrant_chart(radio_scatter_df, radio_color=radio_color, show_yaxis_title=True), width='stretch')
 
     # Display right chart (other radios) if provided
     if other_radios_df is not None and not other_radios_df.is_empty():
         with col2:
-            st.plotly_chart(generate_quadrant_chart(other_scatter_df, radio_color='#A1A1A0', show_yaxis_title=False), use_container_width=True)
+            st.plotly_chart(generate_quadrant_chart(other_scatter_df, radio_color='#A1A1A0', show_yaxis_title=False), width='stretch')
 
 
 def display_underplayed_overplayed_highlights(
@@ -1504,7 +1504,7 @@ def display_top_genres_evolution(radio_df: pl.DataFrame, other_radios_df: Option
             show_legend=(other_genre_evolution is None),  # only show legend if there's no "other" chart
             show_yaxis_title=True
         )
-        st.plotly_chart(fig_left, use_container_width=True)
+        st.plotly_chart(fig_left, width='stretch')
 
     if other_radios_df is not None and not other_radios_df.is_empty():
         with col2:
@@ -1517,4 +1517,4 @@ def display_top_genres_evolution(radio_df: pl.DataFrame, other_radios_df: Option
                 show_legend=True,
                 show_yaxis_title=False
             )
-            st.plotly_chart(fig_right, use_container_width=True)
+            st.plotly_chart(fig_right, width='stretch')

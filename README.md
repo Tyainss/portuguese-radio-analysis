@@ -112,9 +112,9 @@ portuguese-radio-analysis/
 ├── schema.json                      # Data schema definitions
 
 📂 Environment and Dependencies
-├── venv/                            # Python virtual environment (local)
-├── setup.py                         # Converts data_extract into a package for reuse
-├── requirements.txt                 # Python dependencies
+├── .venv/                           # Python virtual environment (local)
+├── pyproject.toml                   # Project metadata, dependencies and packaging
+├── uv.lock                          # Locked dependency versions
 
 📂 Other
 ├── README.md                        # Project documentation (this file)
@@ -129,8 +129,8 @@ portuguese-radio-analysis/
 
 Ensure you have the following installed:
 
-- **Python 3.8+**
-- **Pip**
+- **Python 3.11+**
+- **[uv](https://docs.astral.sh/uv/getting-started/installation/)**: Manages Python environments and dependencies.
 - **Google Chrome**: Required for Selenium-based web scraping.
 - **ChromeDriver**: Must be installed to match your Chrome version. Download it from [ChromeDriver Downloads](https://sites.google.com/chromium.org/driver/). Place the executable in a folder and update the `CHROME_DRIVER_PATH` in `config.json`.
 
@@ -141,17 +141,12 @@ Ensure you have the following installed:
    git clone https://github.com/your-username/radio-song-analysis.git
    cd radio-song-analysis
    ```
-2. **Create a Virtual Environment**:
+2. **Install Dependencies**:
    ```bash
-   python -m venv venv
-   source venv/bin/activate  # On macOS/Linux
-   venv\Scripts\activate     # On Windows
+   uv sync --locked
    ```
-3. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. **Set Up Environment Variables**:
+   This creates `.venv` and installs the project in editable mode using `uv.lock`.
+3. **Set Up Environment Variables**:
    - Copy the `.env.example` file and rename it to `.env`.
    - Fill in the required API credentials and paths in the `.env` file.
 
@@ -165,13 +160,13 @@ The ETL process scrapes real-time radio playlists, enriches them with metadata f
 Run the ETL pipeline with:
 
 ```bash
-python -m data_extract.radio_music_etl
+uv run python -m data_extract.radio_music_etl
 ```
 
 Start the dashboard to visualize and explore the processed data:
 
 ```bash
-streamlit run dashboard/app.py
+uv run streamlit run dashboard/app.py
 ```
 
 Open `http://localhost:8501` in your browser to access the dashboard.
@@ -189,7 +184,7 @@ Open `http://localhost:8501` in your browser to access the dashboard.
 ### ❓ **3. How do I update the dataset with fresh radio data?**
 > Just re-run the ETL pipeline:
 > ```bash
-> python -m data_extract.radio_music_etl
+> uv run python -m data_extract.radio_music_etl
 > ```
 
 ### ❓ **4. Can I export data from the dashboard?**

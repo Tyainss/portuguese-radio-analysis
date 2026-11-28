@@ -18,7 +18,7 @@ def display_header_kpis(app_config: dict, ncols: int):
             radio_name = val.get('name')
             logo = val.get('logo')
             radio_df = val.get('radio_df')
-            st.image(logo, use_container_width=True)
+            st.image(logo, width='stretch')
             with st.container(border=True):
                 kpi_1, kpi_2, kpi_3 = st.columns(3)
                 kpi_1.metric(
@@ -255,7 +255,7 @@ def display_track_languages(app_config: dict, ncols: int, num_languages: int, ma
                 height=400,
                 hoverlabel_align="left",
             )
-            st.plotly_chart(fig, use_container_width=True, key=f'{radio_name}_tracks_by_language')
+            st.plotly_chart(fig, width='stretch', key=f'{radio_name}_tracks_by_language')
 
 def display_track_decades(
     app_config: dict, 
@@ -343,7 +343,7 @@ def display_track_decades(
                 xaxis=dict(type='category', categoryorder='array', categoryarray=df_tracks_decade_pandas["decade_label"].tolist()),  # Ensure proper ordering
                 hoverlabel_align="left",
             )
-            st.plotly_chart(fig_tracks, use_container_width=True, key=f'{radio_name}_unique_tracks_by_decade')
+            st.plotly_chart(fig_tracks, width='stretch', key=f'{radio_name}_unique_tracks_by_decade')
 
             unique_2024_tracks = radio_df.filter(pl.col('spotify_release_date').dt.year() == 2024).select([pl.col(cm.TRACK_TITLE_COLUMN), pl.col(cm.ARTIST_NAME_COLUMN)]).unique().height
             total_2024_tracks = radio_df.filter(pl.col('spotify_release_date').dt.year() == 2024).height
@@ -514,7 +514,7 @@ def display_artist_countries(app_config: dict, ncols: int, num_countries: int, m
                 height=400,
                 hoverlabel_align="left",
             )
-            st.plotly_chart(fig, use_container_width=True, key=f'{radio_name}_artists_by_country')
+            st.plotly_chart(fig, width='stretch', key=f'{radio_name}_artists_by_country')
 
 
 def display_artist_decades(
@@ -603,7 +603,7 @@ def display_artist_decades(
                 xaxis=dict(type='category', categoryorder='array', categoryarray=df_artists_decade_pandas["decade_year"].tolist()),  # Ensure proper ordering
                 hoverlabel_align="left",
             )
-            st.plotly_chart(fig_artists, use_container_width=True, key=f'{radio_name}_artists_by_decade')
+            st.plotly_chart(fig_artists, width='stretch', key=f'{radio_name}_artists_by_decade')
 
 
 def display_track_duration(
@@ -700,7 +700,7 @@ def display_track_duration(
                 xaxis=dict(type="category"),  # Treat durations as categories
                 hoverlabel_align="left"  # Ensure left alignment for tooltips
             )
-            st.plotly_chart(fig_duration, use_container_width=True, key=f"{radio_name}_tracks_by_duration")
+            st.plotly_chart(fig_duration, width='stretch', key=f"{radio_name}_tracks_by_duration")
 
 
 def display_top_genres(app_config: dict, ncols: int, metric_type_option: str, mapped_metric_type: str):
@@ -784,7 +784,7 @@ def display_top_genres(app_config: dict, ncols: int, metric_type_option: str, ma
                 height=400,
                 hoverlabel_align = 'left',
             )
-            st.plotly_chart(fig_genres, use_container_width=True, key=f"{radio_name}_top_genres")
+            st.plotly_chart(fig_genres, width='stretch', key=f"{radio_name}_top_genres")
 
 
 def display_sentiment_analysis(app_config: dict, ncols: int, global_max_mean_values: dict):
@@ -842,7 +842,7 @@ def display_sentiment_analysis(app_config: dict, ncols: int, global_max_mean_val
             )
 
             # Display radar chart in Streamlit
-            st.plotly_chart(fig, use_container_width=True, key=f"{radio_name}_radar_chart")
+            st.plotly_chart(fig, width='stretch', key=f"{radio_name}_radar_chart")
 
             st.divider()
 

@@ -270,7 +270,7 @@ plots.display_track_kpis(app_config=app_config, ncols=ncols)
 # Track Plots Expander
 track_plots_expander = st.expander(label=f'Track Plots', expanded=True, icon='📊')
 with track_plots_expander:
-    with st.popover(label='Settings', icon='⚙️', use_container_width=False):
+    with st.popover(label='Settings', icon='⚙️', width='content'):
         num_languages = st.number_input(
             label='Top Number of Languages',
             value=4,
@@ -309,7 +309,7 @@ plots.display_artist_kpis(app_config=app_config, ncols=ncols)
 # Artist Plots Expander
 artist_plots_expander = st.expander(label=f'Artists Plots', expanded=True, icon='📊')
 with artist_plots_expander:
-    with st.popover(label='Settings', icon='⚙️', use_container_width=False):
+    with st.popover(label='Settings', icon='⚙️', width='content'):
         num_countries = st.number_input(
             label='Top Number of Countries',
             value=5,
