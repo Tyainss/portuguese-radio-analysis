@@ -2749,6 +2749,7 @@ dependencies = [
     { name = "spotipy" },
     { name = "streamlit" },
     { name = "streamlit-extras" },
+    { name = "streamlit-table-filter", extra = ["polars"] },
     { name = "textblob" },
     { name = "torch" },
     { name = "tornado" },
@@ -2786,6 +2787,7 @@ requires-dist = [
     { name = "spotipy", specifier = ">=2.26.0,<3" },
     { name = "streamlit", specifier = ">=1.67.0,<2" },
     { name = "streamlit-extras", specifier = ">=1.6.0,<2" },
+    { name = "streamlit-table-filter", extras = ["polars"], specifier = "==0.1.0" },
     { name = "textblob", specifier = ">=0.20.1,<0.21" },
     { name = "torch", specifier = ">=2.15.0,<3" },
     { name = "tornado", specifier = ">=6.6.1,<7" },
@@ -3379,6 +3381,24 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/52/e2/34510d0639ee4e321c7e92205c990a15957b46aadaab56eef3bc59e15d23/streamlit_extras-1.6.0.tar.gz", hash = "sha256:d75bfabd2be35f1fba6bce3935d1c446cfcfbe03123478df1b5ba4a02a7c49c0", size = 408284, upload-time = "2026-05-15T15:33:22.666Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/85/6a/3cf1af290973094d8104c5ced9e5e5913c90852492419774286550d6c7bc/streamlit_extras-1.6.0-py3-none-any.whl", hash = "sha256:99c38dad3cd07d088da809c97f3e35cd65f97c983480c3115c724f0324fc8eee", size = 1042438, upload-time = "2026-05-15T15:33:24.18Z" },
+]
+
+[[package]]
+name = "streamlit-table-filter"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pandas" },
+    { name = "streamlit" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/71/ba/a3ec27d176fd2be3a558a4cd529d082927fcb62da8e0b8e8530743b1bef8/streamlit_table_filter-0.1.0.tar.gz", hash = "sha256:aa50223819904af61f651e19f9dabb236f0ffe7297c3580f984a713848c845d0", size = 1354574, upload-time = "2026-11-26T23:14:29.234Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2a/1d/46222c7cecb32ac4a4c8347ec01e94c20c8a0a061e7dd2c5785959ed6197/streamlit_table_filter-0.1.0-py3-none-any.whl", hash = "sha256:2d5835c5e68653cb086131b1b21ea696d5d12cd7a6dc817307aa8d8d2f2530cd", size = 6512, upload-time = "2026-11-26T23:14:27.793Z" },
+]
+
+[package.optional-dependencies]
+polars = [
+    { name = "polars" },
 ]
 
 [[package]]
