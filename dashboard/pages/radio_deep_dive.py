@@ -1,5 +1,6 @@
 import polars as pl
 import streamlit as st
+from streamlit_table_filter import reset_table_filter
 import plotly.express as px
 from datetime import timedelta
 
@@ -48,7 +49,7 @@ def reset_page_settings():
     '''
     Resets all page filters:
     - Resets `date_period` to full available range.
-    - Resets `genres_selection`.
+    - Resets the genre and artist table filters.
     - Resets `release_year_range` to full available range.
     '''
     global min_date, max_date, release_years  # Ensure these are accessible
@@ -56,13 +57,9 @@ def reset_page_settings():
     # Reset date filter
     st.session_state['date_period'] = (min_date, max_date)
 
-    # Reset genre selection
-    st.session_state.pop('genres_selection', None)
-    st.session_state['select_all_genres'] = True
-
-    # Reset artist selection
-    st.session_state.pop('artists_selection', None)
-    st.session_state['select_all_artists'] = True
+    # Reset table filters
+    reset_table_filter('genres')
+    reset_table_filter('artists')
 
     # Reset release year filter
     if release_years:
@@ -72,15 +69,6 @@ def reset_page_settings():
 
 if 'radio_name_filter' not in st.session_state:
     st.session_state['radio_name_filter'] = radio_options[0]
-
-if 'select_all_genres' not in st.session_state: 
-    st.session_state['select_all_genres'] = True
-
-if 'select_all_artists' not in st.session_state:
-    st.session_state['select_all_artists'] = True
-
-if 'artist_editor' not in st.session_state:
-    st.session_state['artist_editor'] = {}
 
 if 'other_radios_filter' not in st.session_state:
     update_other_radios()
@@ -203,254 +191,24 @@ with st.sidebar:
 
     # Genres Filter
     with st.expander(label='Filter by :blue[**Genres**]', icon='🎼'):
-        st.caption("• Marks genres present in the selected radio")
-        # Checkbox for Select All
-        filters.update_select_all_checkbox(
-            state_key='genres_selection',
-            filter_column='Selected?',
-            checkbox_key='select_all_genres'
+        st.caption('• Marks genres present in the selected radio')
+        radio_df, other_radios_df = filters.filter_by_table(
+            radio_df, other_radios_df,
+            column='spotify_genres',
+            key='genres',
+            label='Genres',
         )
-
-        # Render the checkbox
-        st.checkbox(
-            'Select All',
-            key='select_all_genres',
-            on_change=filters.toggle_select_all,
-            args=('genres_selection', 'Selected?', 'select_all_genres'),
-            help='Genres ordered by importance\n\ni.e Number of plays, in descending order'
-        )
-
-        # Combine all genres from selected and other radios
-        all_genres = (
-            pl.concat([
-                radio_df.select('spotify_genres'),
-                other_radios_df.select('spotify_genres')
-            ])
-            .unique()
-        )
-
-        # Count total number of plays (rows) per genre across both DFs
-        all_genres_count = (
-            pl.concat([radio_df, other_radios_df])
-            .group_by('spotify_genres')
-            .count()
-            .rename({'count': 'genre_count'})
-        )
-
-        # Determine the radio status for each genre
-        radio_genres = set(radio_df.select('spotify_genres').unique().to_series())
-        other_genres = set(other_radios_df.select('spotify_genres').unique().to_series())
-
-        # Build a dictionary mapping genres to their statuses
-        genre_status_dict = {}
-        for genre in radio_genres.union(other_genres):
-            if genre in radio_genres and genre in other_genres:
-                genre_status_dict[genre] = "both"
-            elif genre in radio_genres:
-                genre_status_dict[genre] = "only_selected"
-            else:
-                genre_status_dict[genre] = "only_other"
-
-        STATUS_TO_SYMBOL = {
-            "only_selected": "•",
-            "both":         "•",
-            "only_other":   ""
-        }
-
-        # Create the main genre DataFrame for the filter
-        genres_df = (
-            all_genres
-            # Join total play counts
-            .join(all_genres_count, on='spotify_genres', how='left')
-            .with_columns(pl.col('genre_count').fill_null(0))
-            # Sort by total play count descending
-            .sort('genre_count', descending=True)
-            # Add a "raw" genre column for filtering purposes
-            .with_columns(
-                pl.col('spotify_genres').alias('genre_raw')  # Keep the raw genre name
-            )
-            # Determine each genre's status
-            .with_columns(
-                pl.col('spotify_genres')
-                .replace(genre_status_dict)
-                .alias('radio_status')
-            )
-            # Append the status symbol to the genre name
-            .with_columns(
-                (
-                    pl.col('genre_raw') + " " +
-                    pl.col('radio_status').replace(STATUS_TO_SYMBOL)
-                ).alias('spotify_genres')
-            )
-        )
-
-        # Session state logic for managing selection
-        if 'genres_selection' not in st.session_state:
-            # Initialize with default "Selected?" = True
-            st.session_state['genres_selection'] = (
-                genres_df
-                .with_columns(pl.lit(True).alias('Selected?'))
-            )
-        else:
-            # Merge with existing session state to keep previous selections
-            existing_selection = st.session_state['genres_selection'].drop(['genre_count'], strict=False)
-            st.session_state['genres_selection'] = (
-                genres_df
-                .join(existing_selection.select(['genre_raw', 'Selected?']),
-                    on='genre_raw', how='left')
-                .with_columns(pl.col('Selected?').fill_null(True))
-            )
-
-        # Render the genres filter table with just two columns: [Genre, Selected?]
-        st.data_editor(
-            st.session_state['genres_selection'].select(['spotify_genres', 'Selected?']),
-            use_container_width=True,
-            column_config={
-                'spotify_genres': {'width': 150, 'label': 'Genres'},
-                'Selected?': {'width': 80},
-            },
-            key='genre_editor',
-            on_change=filters.update_editor_selection_in_session_state,
-            args=('genre_editor', 'genres_selection'),
-            hide_index=True
-        )
-
-    # Filter the dataframe by selected genres
-    if not st.session_state['select_all_genres']:
-        selected_genres = (
-            st.session_state['genres_selection']
-            .filter(pl.col('Selected?'))
-            ['genre_raw']  # Use the raw genre name for filtering
-        )
-        # Apply the filters to both dataframes
-        radio_df = filters.filter_by_list(radio_df, 'spotify_genres', selected_genres.to_list())
-        other_radios_df = filters.filter_by_list(other_radios_df, 'spotify_genres', selected_genres.to_list())
-
 
     # Artists Filter
     with st.expander(label='Filter by :blue[**Artist**]', icon='🎤'):
-        st.caption("• Marks artists present in the selected radio")
-        
-        # Checkbox for Select All
-        filters.update_select_all_checkbox(
-            state_key='artists_selection',
-            filter_column='Selected?',
-            checkbox_key='select_all_artists'
-        )
-        st.checkbox(
-            'Select All',
-            key='select_all_artists',
-            on_change=filters.toggle_select_all,
-            args=('artists_selection', 'Selected?', 'select_all_artists'),
-            help='Artists ordered by importance\n\ni.e Number of plays, in descending order'
+        st.caption('• Marks artists present in the selected radio')
+        radio_df, other_radios_df = filters.filter_by_table(
+            radio_df, other_radios_df,
+            column=cm.ARTIST_NAME_COLUMN,
+            key='artists',
+            label='Artist Name',
         )
 
-        all_artists = (
-            pl.concat([
-                radio_df.select(cm.ARTIST_NAME_COLUMN),
-                other_radios_df.select(cm.ARTIST_NAME_COLUMN)
-            ])
-            .unique()
-        )
-
-        # Count total number of plays (rows) per artist across both dataframes
-        all_artists_count = (
-            pl.concat([radio_df, other_radios_df])
-            .group_by(cm.ARTIST_NAME_COLUMN)
-            .count()
-            .rename({"count": "artist_count"})
-        )
-        radio_artists = set(radio_df.select(cm.ARTIST_NAME_COLUMN).unique().to_series())
-        other_artists = set(other_radios_df.select(cm.ARTIST_NAME_COLUMN).unique().to_series())
-
-        # Build a dict mapping artist -> status
-        status_dict = {}
-        for artist in radio_artists.union(other_artists):
-            if (artist in radio_artists) and (artist in other_artists):
-                status_dict[artist] = "both"
-            elif artist in radio_artists:
-                status_dict[artist] = "only_selected"
-            else:
-                status_dict[artist] = "only_other"
-
-        STATUS_TO_SYMBOL = {
-            "only_selected": "•",
-            "both":         "•",
-            "only_other":   ""
-        }
-        artists_df = (
-            all_artists
-            # Join total play counts
-            .join(all_artists_count, on=cm.ARTIST_NAME_COLUMN, how="left")
-            .with_columns(pl.col("artist_count").fill_null(0))
-            # Sort by total play count descending
-            .sort("artist_count", descending=True)
-            # Add a "raw" artist name column
-            .with_columns(
-                pl.col(cm.ARTIST_NAME_COLUMN).alias("artist_raw")  # Keep the raw artist name
-            )
-            # Determine each artist's status
-            .with_columns(
-                pl.col(cm.ARTIST_NAME_COLUMN)
-                .replace(status_dict)
-                .alias("radio_status")
-            )
-            # Now rewrite the original artist column, appending the status symbol
-            .with_columns(
-                (
-                    pl.col("artist_raw") +
-                    pl.lit(" ") +
-                    pl.col("radio_status").replace(STATUS_TO_SYMBOL)
-                )
-                .alias(cm.ARTIST_NAME_COLUMN)
-            )
-        )
-
-        if 'artists_selection' not in st.session_state:
-            # First time: create the default DF with "Selected?" = True
-            st.session_state['artists_selection'] = (
-                artists_df
-                .with_columns(pl.lit(True).alias("Selected?"))
-            )
-        else:
-            # We do a left join to ensure we pick up any newly introduced artists
-            existing_selection = st.session_state['artists_selection'].drop(['artist_count'], strict=False)
-            st.session_state['artists_selection'] = (
-                artists_df
-                .join(existing_selection.select([cm.ARTIST_NAME_COLUMN, "Selected?"]),
-                    on=cm.ARTIST_NAME_COLUMN,
-                    how="left")
-                .with_columns(pl.col("Selected?").fill_null(True))
-            )
-
-        # Render just the columns we care about: [Artist, Selected?]
-        st.data_editor(
-            st.session_state['artists_selection'].select([cm.ARTIST_NAME_COLUMN, "Selected?"]),
-            use_container_width=True,
-            column_config={
-                cm.ARTIST_NAME_COLUMN: {
-                    "width": 150,
-                    "label": 'Artist Name',
-                    "help": "• flags artists present in the selected radio"
-                    },
-                "Selected?": {"width": 80},
-            },
-            key='artists_editor',
-            on_change=filters.update_editor_selection_in_session_state,
-            args=('artists_editor', 'artists_selection'),
-            hide_index=True
-        )
-
-    # Filter the dataframe by selected artists
-    if not st.session_state['select_all_artists']:
-        selected_artists = (
-            st.session_state['artists_selection']
-            .filter(pl.col('Selected?'))
-            ['artist_raw']
-        )
-        radio_df = filters.filter_by_list(radio_df, cm.ARTIST_NAME_COLUMN, selected_artists.to_list())
-        other_radios_df = filters.filter_by_list(other_radios_df, cm.ARTIST_NAME_COLUMN, selected_artists.to_list())    
-    
     # Reset settings button
     st.button('Reset Page Settings', on_click=reset_page_settings)
 
@@ -459,7 +217,7 @@ radio_color = app_config[radio_chosen].get('color')
 
 _, logo_col, _ = st.columns([1,1,1])
 with logo_col:
-    st.image(radio_logo, use_container_width=False)
+    st.image(radio_logo, width='content')
 
 # Handle empty dataframe scenario
 if radio_df.is_empty():
