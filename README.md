@@ -1,16 +1,11 @@
-<div align="center">
-  <div id="user-content-toc">
-    <ul>
-      <summary><h1 style="display: inline-block;">🎵 Portuguese Radio Analysis 🎵</h1></summary>
-    </ul>
-  </div>
+<h1 align="center">🎵 Portuguese Radio Analysis 🎵</h1>
 
-</div>
+<p align="center">
+  <a href="https://portuguese-radio-analysis.streamlit.app/">
+    <img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg" alt="Open in Streamlit">
+  </a>
+</p>
 
-<div align="center">
-      <a href="https://portuguese-radio-analysis.streamlit.app//"><img src="https://static.streamlit.io/badges/streamlit_badge_black_white.svg"/></a>
-
-</div>
 <br>
 <hr>
 
