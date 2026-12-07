@@ -55,7 +55,7 @@ dependencies = [
     "soupsieve>=4.0.0,<5",
     "tornado>=6.6.1,<7",
     "urllib3>=2.8.0,<3",
-    "streamlit-table-filter[polars]==0.1.0",
+    "streamlit-table-filter[polars]==0.2.0",
 ]
 
 [project.urls]

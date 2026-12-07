@@ -2787,7 +2787,7 @@ requires-dist = [
     { name = "spotipy", specifier = ">=2.26.0,<3" },
     { name = "streamlit", specifier = ">=1.67.0,<2" },
     { name = "streamlit-extras", specifier = ">=1.6.0,<2" },
-    { name = "streamlit-table-filter", extras = ["polars"], specifier = "==0.1.0" },
+    { name = "streamlit-table-filter", extras = ["polars"], specifier = "==0.2.0" },
     { name = "textblob", specifier = ">=0.20.1,<0.21" },
     { name = "torch", specifier = ">=2.15.0,<3" },
     { name = "tornado", specifier = ">=6.6.1,<7" },
@@ -3385,15 +3385,15 @@ wheels = [
 
 [[package]]
 name = "streamlit-table-filter"
-version = "0.1.0"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pandas" },
     { name = "streamlit" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/71/ba/a3ec27d176fd2be3a558a4cd529d082927fcb62da8e0b8e8530743b1bef8/streamlit_table_filter-0.1.0.tar.gz", hash = "sha256:aa50223819904af61f651e19f9dabb236f0ffe7297c3580f984a713848c845d0", size = 1354574, upload-time = "2026-11-26T23:14:29.234Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/79/01/2e0e3e0be910e21991f2b61934d46af0489493337f299dd8aa30efda8b45/streamlit_table_filter-0.2.0.tar.gz", hash = "sha256:b33f3447fd99b515c6b21c77c00d1c7d937639dfee5035bf9196476ba08f49e3", size = 1383482, upload-time = "2026-12-06T23:39:37.149Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2a/1d/46222c7cecb32ac4a4c8347ec01e94c20c8a0a061e7dd2c5785959ed6197/streamlit_table_filter-0.1.0-py3-none-any.whl", hash = "sha256:2d5835c5e68653cb086131b1b21ea696d5d12cd7a6dc817307aa8d8d2f2530cd", size = 6512, upload-time = "2026-11-26T23:14:27.793Z" },
+    { url = "https://files.pythonhosted.org/packages/81/c7/7e73400ae65ea18c07fe117a3256f3698e863a58956ddbc3733a093f9984/streamlit_table_filter-0.2.0-py3-none-any.whl", hash = "sha256:b2c5ccdbbb8ef5df94ab982baddc0e82c92801be0dfa4973ae327bed53fbad06", size = 7369, upload-time = "2026-12-06T23:39:35.789Z" },
 ]
 
 [package.optional-dependencies]

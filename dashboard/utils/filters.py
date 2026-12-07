@@ -97,7 +97,7 @@ def filter_by_table(
                 label, width=150, help='Ordered by number of plays (descending)'
             ),
         },
-        selection_label='Selected?',
+        search=True,
     )
 
     if len(selected_ids) == options.height:
