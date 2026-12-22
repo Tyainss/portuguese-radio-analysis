@@ -39,7 +39,7 @@ dependencies = [
     "tqdm>=4.67.0,<5",
     # Sentiment analysis (ETL)
     "textblob>=0.20.1,<0.21",
-    "transformers>=5.23.0,<6",
+    "transformers>=5.25.0,<6",
     "torch>=2.15.0,<3",
     # Security lower bounds for vulnerable transitive dependencies.
     # Keep these until the environment is re-locked and scanned.
