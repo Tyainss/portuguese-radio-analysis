@@ -1,4 +1,4 @@
-<h1 align="center">🎵 Portuguese Radio Analysis 🎵</h1>
+<h1 align="center">Portuguese Radio Analysis</h1>
 
 <p align="center">
   <a href="https://portuguese-radio-analysis.streamlit.app/">
@@ -6,189 +6,133 @@
   </a>
 </p>
 
-<br>
-<hr>
+Are Portuguese radio stations always playing the same songs?
 
-![streamlit_app](documentation/images/streamlit_app.png)
+I was curious about how much truth there was to this, so I spent a few months collecting data on every song played by four of the biggest radio stations in Portugal - Cidade FM, RFM, Rádio Comercial and Mega Hits.
 
+What started as a fairly simple question eventually turned into a much larger project, involving web scraping, multiple APIs, sentiment analysis and an interactive dashboard.
 
-Ever wondered what songs dominate Portuguese radio? This project scrapes and analyzes music data from 4 major Portuguese radio stations (CidadeFM, RFM, MegaHits and Rádio Comercial), providing a deep dive into what’s being played, from trending hits to long-standing classics. Using **web scraping, machine learning, and interactive visualizations**, this project helps uncover trends in music preferences across stations.
+You can explore the results yourself [here on the Streamlit app](https://portuguese-radio-analysis.streamlit.app/).
 
-The project consists of two main parts:
+![Dashboard preview](documentation/images/streamlit_app.png)
 
-1. **ETL Process**: Scrapes and processes data from radio websites and integrates additional information from APIs.
-2. **Streamlit Dashboard**: Visualizes the analyzed data in an interactive and user-friendly web application.
+## What I found
 
----
+A few things I found particularly interesting during the original analysis:
 
-## 🛠️ Features
+- **Cidade FM** played the most mainstream hits and had the highest total music playtime - Sabrina Carpenter alone had over 2000+ plays, accounting for almost 5% of all their songs played.
+- **Rádio Comercial** had the most diverse playlist, with the highest number of unique songs and artists. It also played the smallest proportion of music released in the 2020s (62%).
+- **RFM** really likes Pop. Its three most played genres were Pop, Portuguese Pop and Dance Pop.
+- **Mega Hits** had a preference for shorter songs, with 44% of its song plays lasting less than 3 minutes.
+- Between 8 and 9 AM, all four stations played less music than at any other hour of the day.
 
-### ETL Process
+There's quite a bit more to explore in the dashboard.
 
-- **Data Scraping**: Scrapes real-time playlists from four Portuguese radio stations, capturing song titles, artists, and playtimes.
-- **API Integration**: Enhances music metadata by integrating with:
-  - 🎵 **Spotify**: Track popularity & metadata.
-  - 📝 **Genius**: Lyrics for sentiment analysis.
-  - 📖 **Wikipedia & MusicBrainz**: Artist biographies & song history.
-- **Lyrics Sentiment Analysis**: Uses **Machine Learning (ML)** models to detect emotions like joy, sadness, and anger.
-- **Data Transformation**: Standardizes and cleans data for seamless analysis and visualization.
-- **Optimized Performance**:
-  - 🚀 **Asyncio** for concurrent API requests, improving speed.
-  - ⚡ **Polars** for fast and memory-efficient DataFrame operations.
+## The dashboard
 
+The dashboard is split into three pages:
 
-### Streamlit Dashboard
+- **Overview Comparison** - Compare the four radio stations side by side, from how much music they play throughout the day to the languages, nationalities and decades they favour.
+- **Radio Deep Dive** - Take a closer look at an individual station. Explore its most played songs and artists, how its music selection changes over time and how it compares to the other stations.
+- **Self Service** - Create your own visualizations using [PyGWalker](https://github.com/Kanaries/pygwalker) or download the entire dataset as a CSV and do your own analysis.
 
-- **Overview Comparison**: See how four major Portuguese radio stations stack up:
-  - 🎵 **Top Artists & Songs**: Most played tracks and their total air time.
-  - 🌍 **Language & Origin**: Breakdown of song languages and artist nationalities.
-  - 📅 **Decades & Genres**: What eras dominate the airwaves?
-  - 😊 **Lyrics & Emotions**: Sentiment analysis of the lyrics being played.
-- **Deep Dive**: Focuses on one radio station and compares it to others.
-- **Self-Service Exploration**: Allows users to explore and extract data for custom analysis.
-- **Interactive Visualizations**: Provides charts and filters for dynamic insights.
+The dashboard was built with [Streamlit](https://streamlit.io/), [Plotly](https://plotly.com/python/) and [Polars](https://pola.rs/).
 
-The dashboard is structured as follows:
-- `overview_comparison.py`: Broad comparison across multiple radios.
-- `radio_deep_dive.py`: Detailed insights into a selected radio station.
-- `self_service.py`: Free exploration and data export.
+## How it works
 
-Each page uses helper modules from `dashboard/utils/` for data processing, filtering, and visualization. The main entry point (`app.py`) initializes the dashboard and integrates all pages seamlessly.
+### Collecting the data
 
+Each radio station has a website where you can check which songs have recently been played.
 
----
+I built a few web scrapers using Selenium to collect this information, keeping track of the song, artist, radio station, date and time of each play.
 
-## 🗂️ Project Structure
+Each time the pipeline ran, it picked up where it had left off, collecting new plays and avoiding duplicates.
 
-The project is divided into two main parts:
-- 📂 **Dashboard Files** (Streamlit-based visualization)
-- 📂 **ETL Pipeline Files** (Data Scraping, Processing & API Enrichment)
+### Getting more information
 
-```plaintext
-portuguese-radio-analysis/
+Song titles and artist names alone can only tell you so much, so I used a few additional sources to learn more about the music being played.
 
-📂 Dashboard Files
-├── dashboard/                       # Streamlit dashboard files
-│   ├── app.py                       # Main entry point for the Streamlit app
-│   ├── pages/                       # Code for each dashboard page
-│   ├── spec/                        # Self-Service page specification file
-│   ├── logo/                        # Logos used in the dashboard
-│   └── utils/                       # Helper modules for plotting and data handling
-│       ├── calculations.py          # Contains calculation logic for the dashboard
-│       ├── filters.py               # Filtering functionality for plots
-│       ├── helper.py                # Helper functions
-│       └── storage.py               # Handles data loading for the dashboard
+| Source | Information |
+| --- | --- |
+| [Spotify](https://developer.spotify.com/) | Track duration, release date, popularity and artist genres |
+| [MusicBrainz](https://musicbrainz.org/) | Artist nationality, genres and career start date |
+| [Wikipedia](https://www.wikipedia.org/) | Additional artist information and nationality |
+| [Genius](https://genius.com/) | Song lyrics |
 
-📂 ETL Pipeline Files
-├── data_extract/                    # ETL process files
-│   ├── logs/                        # Logging for the ETL process
-│   ├── asynchronous_spotify_api.py  # Spotify API integration with asyncio
-│   ├── config_manager.py            # Configuration manager
-│   ├── data_storage.py              # Handles data storage and loading
-│   ├── genius.api.py                # Genius Lyrics API integration
-│   ├── logger.py                    # Logging utilities
-│   ├── lyrics.py                    # Lyrics sentiment analysis
-│   ├── musicbrainz_api.py           # MusicBrainz API integration
-│   ├── radio_music_etl.py           # Main ETL pipeline
-│   ├── radio_scraper.py             # Web scraping logic
-│   └── wikipedia_api.py             # Wikipedia API integration
+To avoid making unnecessary API requests, the pipeline only looked up newly discovered songs and artists.
 
-📂 Documentation
-├── documentation/                   # Additional documentation and metric explanations
-│   └── spotify_metrics.md           # Documentation on Spotify metrics
+The data was then cleaned, combined and stored in CSV files using Polars.
 
-📂 Data Folders
-├── extract_folder/                  # Raw data extracted from scrapers and APIs
-├── transform_folder/                # Transformed and cleaned data
+### Analysing lyrics
 
-📂 Configuration
-├── .env.example                     # Example environment variables file
-├── config.json                      # File paths and scraper configurations
-├── schema.json                      # Data schema definitions
+I also wanted to see whether there were any noticeable differences in the emotions behind the music each station played.
 
-📂 Environment and Dependencies
-├── .venv/                           # Python virtual environment (local)
-├── pyproject.toml                   # Project metadata, dependencies and packaging
-├── uv.lock                          # Locked dependency versions
+For this, I used two different approaches:
 
-📂 Other
-├── README.md                        # Project documentation (this file)
-└── .gitignore                       # Git ignore rules
+- [TextBlob](https://textblob.readthedocs.io/) to estimate the polarity and subjectivity of the lyrics.
+- A [pre-trained RoBERTa model](https://huggingface.co/cardiffnlp/twitter-roberta-base-emotion) to classify lyrics into four emotions - joy, sadness, anger and optimism.
+
+For lyrics exceeding the model's token limit, I split them into smaller chunks and averaged the predictions.
+
+These results should be taken with a grain of salt. The model was originally trained on tweets, and the sentiment of a song's lyrics doesn't necessarily reflect how the song sounds.
+
+## Project structure
+
+```text
+├── dashboard/              # Streamlit application
+│   ├── app.py              # Application entry point
+│   ├── pages/              # Individual dashboard pages
+│   └── utils/              # Calculations, filters and visualizations
+├── data_extract/           # Web scraping, API integrations and data processing
+│   ├── radio_music_etl.py  # Main data pipeline
+│   ├── radio_scraper.py    # Radio station scrapers
+│   └── lyrics.py           # Lyrics and sentiment analysis
+├── documentation/          # Additional documentation
+├── extract_folder/         # Raw data
+├── transform_folder/       # Processed data used by the dashboard
+├── config.json             # File paths and scraper configurations
+└── schema.json             # Data schemas
 ```
 
----
+## Running locally
 
-## 🚀 Getting Started
+You'll need Python 3.11.5 or later and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
-### Prerequisites
-
-Ensure you have the following installed:
-
-- **Python 3.11+**
-- **[uv](https://docs.astral.sh/uv/getting-started/installation/)**: Manages Python environments and dependencies.
-- **Google Chrome**: Required for Selenium-based web scraping.
-- **ChromeDriver**: Must be installed to match your Chrome version. Download it from [ChromeDriver Downloads](https://sites.google.com/chromium.org/driver/). Place the executable in a folder and update the `CHROME_DRIVER_PATH` in `config.json`.
-
-### Installation
-
-1. **Clone the Repository**:
-   ```bash
-   git clone https://github.com/your-username/radio-song-analysis.git
-   cd radio-song-analysis
-   ```
-2. **Install Dependencies**:
-   ```bash
-   uv sync --locked
-   ```
-   This creates `.venv` and installs the project in editable mode using `uv.lock`.
-3. **Set Up Environment Variables**:
-   - Copy the `.env.example` file and rename it to `.env`.
-   - Fill in the required API credentials and paths in the `.env` file.
-
----
-
-## 📊 How to Run
-
-### Running the ETL Process
-
-The ETL process scrapes real-time radio playlists, enriches them with metadata from external APIs, performs sentiment analysis on lyrics, and stores the transformed data for visualization.
-Run the ETL pipeline with:
+Clone the repository and install the dependencies:
 
 ```bash
-uv run python -m data_extract.radio_music_etl
+git clone https://github.com/Tyainss/portuguese-radio-analysis.git
+cd portuguese-radio-analysis
+
+uv sync --locked
 ```
 
-Start the dashboard to visualize and explore the processed data:
+### Dashboard
+
+To run the dashboard locally:
 
 ```bash
 uv run streamlit run dashboard/app.py
 ```
 
-Open `http://localhost:8501` in your browser to access the dashboard.
+The dashboard reads the processed CSV files from `transform_folder/`.
 
----
+### Data collection
 
-## 🙋 Frequently Asked Questions
+If you'd like to run the data collection pipeline yourself:
 
-### ❓ **1. Can I add more radio stations to scrape?**
-> Yes! Extend the `radio_scraper.py` module by creating a new scraper class for the additional station.
+1. Install Google Chrome and a compatible [ChromeDriver](https://developer.chrome.com/docs/chromedriver/).
+2. Update `CHROME_DRIVER_PATH` in `config.json`.
+3. Copy `.env.example` to `.env` and fill in the required API credentials.
 
-### ❓ **2. How do I customize the dashboard?**
-> Modify the code in `dashboard/pages` and `dashboard/utils` to add or change visualizations.
+Then run:
 
-### ❓ **3. How do I update the dataset with fresh radio data?**
-> Just re-run the ETL pipeline:
-> ```bash
-> uv run python -m data_extract.radio_music_etl
-> ```
+```bash
+uv run python -m data_extract.radio_music_etl
+```
 
-### ❓ **4. Can I export data from the dashboard?**
-> Yes! The **Self-Service Exploration** page allows data filtering and downloads.
+## A few notes
 
-### ❓ **5. What happens if a scraper encounters an error?**
-> The ETL process includes logging to track and debug errors during scraping or API requests.
-
-
----
-
-Enjoy exploring Portuguese radio trends with **Portuguese Radio Analysis**! 🎶
+- I am no longer actively collecting new radio plays, so the dashboard reflects a historical period.
+- Some songs and artists couldn't be matched across the different data sources, so certain attributes are missing.
+- Spotify popularity is a snapshot of when the information was collected and may have changed since then.
